@@ -1,0 +1,107 @@
+{
+  "name": "Publication Notion - Veille IA Act & RGPD",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerOn": "folder",
+        "path": "/home/node/veille/valides",
+        "events": ["add"],
+        "options": {}
+      },
+      "id": "node-trigger-valides",
+      "name": "Surveiller dossier valides",
+      "type": "n8n-nodes-base.localFileTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $json.path }}",
+        "options": {}
+      },
+      "id": "node-read-brief",
+      "name": "Lire le brief validé",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "id": "node-extract-text",
+      "name": "Extraire le texte",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "create",
+        "databaseId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "title": "={{ $('Lire le brief validé').item.json.fileName }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Semaine|date",
+              "date": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "key": "Lien GitHub|url",
+              "url": "=https://github.com/veille-ia-afrique/veille-conformite-ia_gl/blob/main/valides/{{ $('Lire le brief validé').item.json.fileName }}"
+            }
+          ]
+        },
+        "blockUi": {
+          "blockValues": [
+            {
+              "type": "paragraph",
+              "textContent": "={{ $json.data }}"
+            }
+          ]
+        }
+      },
+      "id": "node-notion-create",
+      "name": "Publier dans Notion",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=Brief de veille AI Act / RGPD publié sur Notion :\nTitre : {{ $('Lire le brief validé').item.json.fileName }}\nLien Notion : {{ $json.url }}\nLien GitHub : https://github.com/veille-ia-afrique/veille-conformite-ia_gl/blob/main/valides/{{ $('Lire le brief validé').item.json.fileName }}",
+        "additionalFields": {}
+      },
+      "id": "node-telegram-notify",
+      "name": "Notifier publication",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1120, 300]
+    }
+  ],
+  "connections": {
+    "Surveiller dossier valides": {
+      "main": [[{"node": "Lire le brief validé", "type": "main", "index": 0}]]
+    },
+    "Lire le brief validé": {
+      "main": [[{"node": "Extraire le texte", "type": "main", "index": 0}]]
+    },
+    "Extraire le texte": {
+      "main": [[{"node": "Publier dans Notion", "type": "main", "index": 0}]]
+    },
+    "Publier dans Notion": {
+      "main": [[{"node": "Notifier publication", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

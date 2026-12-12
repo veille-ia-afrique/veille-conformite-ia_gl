@@ -1,0 +1,11 @@
+{
+  "id": "TEST-0001",
+  "date": "2026-12-08",
+  "source": "DONNÉES DE TEST (fictives)",
+  "titre": "Faille TEST dans une bibliothèque PHP du périmètre",
+  "lien": "https://exemple.invalid/test/php-0001",
+  "categorie_ia": "urgent",
+  "score": "9",
+  "decision": "retenu",
+  "commentaire": "Fictif. Concerne PHP 99.1.2 ; identifiant fictif CVE-2099-0001."
+}

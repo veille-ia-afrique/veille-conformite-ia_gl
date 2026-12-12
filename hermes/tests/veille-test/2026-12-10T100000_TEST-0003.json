@@ -1,0 +1,11 @@
+{
+  "id": "TEST-0003",
+  "date": "2026-12-10",
+  "source": "DONNÉES DE TEST (fictives)",
+  "titre": "Discussion sur un nouveau mode de rendu React (test)",
+  "lien": "https://exemple.invalid/test/react-0003",
+  "categorie_ia": "à lire",
+  "score": "4",
+  "decision": "retenu",
+  "commentaire": "Fictif. Sujet peu documenté, un seul billet ; gravité non précisée."
+}

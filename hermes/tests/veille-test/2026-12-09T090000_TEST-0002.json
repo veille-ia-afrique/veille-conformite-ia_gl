@@ -1,0 +1,11 @@
+{
+  "id": "TEST-0002",
+  "date": "2026-12-09",
+  "source": "DONNÉES DE TEST (fictives)",
+  "titre": "Vite 99.0.0 : changement de version majeure (test)",
+  "lien": "https://exemple.invalid/test/vite-0002",
+  "categorie_ia": "à lire",
+  "score": "7",
+  "decision": "retenu",
+  "commentaire": "Fictif. Version majeure de Vite 99.0.0, options dépréciées."
+}

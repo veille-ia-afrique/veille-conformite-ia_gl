@@ -1,0 +1,11 @@
+{
+  "id": "TEST-0004",
+  "date": "2026-12-10",
+  "source": "DONNÉES DE TEST (fictives)",
+  "titre": "Élément écarté (test, decision = rejete)",
+  "lien": "https://exemple.invalid/test/rejete-0004",
+  "categorie_ia": "hors sujet",
+  "score": "1",
+  "decision": "rejete",
+  "commentaire": "Fictif. Ne doit PAS apparaître dans le brief."
+}

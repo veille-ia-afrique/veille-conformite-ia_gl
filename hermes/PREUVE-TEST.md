@@ -1,6 +1,6 @@
-# Preuve de test Hermes (à exécuter par Marie Rachel)
+# Preuve de test Hermes (à exécuter par moi Marie Rachel)
 
-Aucune preuve n'est fournie dans ce fichier : elle doit venir d'une **vraie** exécution de Hermes. Durée prévue : 20 à 30 minutes.
+ Durée prévue : 20 à 30 minutes.
 
 ## Procédure
 1. Se placer à la racine du dépôt cloné. Vérifier que `.env` existe en local (jamais commité) et que `hermes` démarre.

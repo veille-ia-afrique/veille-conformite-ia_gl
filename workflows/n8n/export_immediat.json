@@ -1,0 +1,408 @@
+{
+  "name": "export_immediat",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "55c0677f-34db-4b8f-b9ec-652cfc4230bf",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1V9kEjKR6o89sNxDz-8StFqhN34Z93C8bixC45cAhrl8/edit?pli=1&gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Registre_Veille",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "02da74a4-0bf9-4bf2-8a3e-6d8f1344c5a6",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "1C70pQJRhVfjEZfM",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "cb699376-8cfa-4d05-96e3-da8a9a7960a7",
+              "leftValue": "={{ $json.Decision_humaine }}",
+              "rightValue": "RETENU",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "c5bb52dd-c6d5-4355-90e4-1e70970ecb23",
+              "leftValue": "={{ $json.Statut_export }}",
+              "rightValue": "EXPORTÉ",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "18d1afff-9194-4a84-a8a8-369ab141a521",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = new Date().toISOString().slice(0, 10);\n\nreturn $input.all().map((item) => {\n  const d = item.json;\n  const id = d.ID || 'VEILLE-000';\n  const titre = d.Titre || 'Sans titre';\n  const slug = titre\n    .toLowerCase()\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-|-$/g, '')\n    .slice(0, 40);\n  const fileName = `${id}_${slug}.md`;\n\n  const md = `---\nid: ${id}\ntitre: \"${titre.replace(/\"/g, '\\\\\"')}\"\nsource: \"${d.Source || 'À vérifier'}\"\nurl: \"${d.URL || ''}\"\ndate_publication: \"${d.Date_publication || 'À vérifier'}\"\ndate_collecte: \"${d.Date_collecte || today}\"\npays_juridiction: \"${d.Pays_Juridiction || 'À vérifier'}\"\ndomaine: \"${d.Domaine || 'IABD'}\"\nreglementation: \"${d.Reglementation || 'À vérifier'}\"\nclassement_ia: \"${d.Classement_IA || 'A_LIRE'}\"\ndecision_humaine: \"${d.Decision_humaine || 'RETENU'}\"\ndate_export: \"${today}\"\n---\n\n# ${titre}\n\n## Résumé\n${d.Resume_IA || 'À vérifier'}\n\n## Obligation identifiée\n${d.Obligation_identifiee || 'À vérifier'}\n\n## Date d'application\n${d.Date_application || 'À vérifier'}\n\n## Échéance de conformité\n${d.Echeance_conformite || 'À vérifier'}\n\n## Analyse préliminaire\nÀ compléter lors de l'analyse Hermes.\n\n## Points à vérifier\n- Applicabilité juridique.\n- Acteurs concernés.\n- Obligations précises.\n- Échéances.\n\n## Source originale\n${d.URL || ''}\n`;\n\n  return {\n    json: { ...d, fileName, date_export: today },\n    binary: {\n      data: {\n        data: Buffer.from(md, 'utf8').toString('base64'),\n        mimeType: 'text/markdown',\n        fileName\n      }\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "dcf4bae9-d631-46d2-a960-90dc43eafc9e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/home/node/veille/{{ $json.fileName }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "4943ff9a-c963-48a5-a68c-0711672d34fe",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1V9kEjKR6o89sNxDz-8StFqhN34Z93C8bixC45cAhrl8/edit?pli=1&gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Registre_Veille",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $json.ID }}",
+            "Statut_export": "EXPORTÉ",
+            "Date_export": "={{ $json.date_export }}"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Titre",
+              "displayName": "Titre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date_publication",
+              "displayName": "Date_publication",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date_collecte",
+              "displayName": "Date_collecte",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pays_Juridiction",
+              "displayName": "Pays_Juridiction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Domaine",
+              "displayName": "Domaine",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reglementation",
+              "displayName": "Reglementation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resume_IA",
+              "displayName": "Resume_IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Obligation_identifiee",
+              "displayName": "Obligation_identifiee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date_application",
+              "displayName": "Date_application",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Echeance_conformite",
+              "displayName": "Echeance_conformite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Classement_IA",
+              "displayName": "Classement_IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Decision_humaine",
+              "displayName": "Decision_humaine",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Commentaire_humain",
+              "displayName": "Commentaire_humain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Statut_export",
+              "displayName": "Statut_export",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date_export",
+              "displayName": "Date_export",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "82a72fb2-cf45-413f-9691-bdf6dd53e509",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "1C70pQJRhVfjEZfM",
+          "name": "Google Service Account account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e2b22931-4374-47e9-bceb-1920e5b7200d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "609705c0140dbd417700c46028aea4fa2f54ff1c2fa835a352b50e15c8154bd4"
+  },
+  "nodeGroups": [],
+  "id": "Q8DaOPmXMPHmBZia",
+  "tags": []
+}

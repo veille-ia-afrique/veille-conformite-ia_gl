@@ -1,0 +1,207 @@
+{
+  "name": "Publication Notion - Veille IA Act & RGPD",
+  "nodes": [
+    {
+      "parameters": {
+        "fileSelector": "={{ $json.path }}",
+        "options": {}
+      },
+      "id": "536ae6c2-4f72-4de1-9f32-a2c3371dedd2",
+      "name": "Lire le brief validé",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "id": "dbde4071-788b-4aa3-ad89-1913c20eeb92",
+      "name": "Extraire le texte",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "433f6f3e-1e81-80cc-a366-c01741a1859c",
+          "mode": "list",
+          "cachedResultName": "Briefs",
+          "cachedResultUrl": "https://app.notion.com/p/433f6f3e1e8180cca366c01741a1859c"
+        },
+        "title": "={{ $json.titre }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Semaine|date",
+              "date": "={{ $json.datePublication }}"
+            },
+            {
+              "key": "Actions de conformité|number",
+              "numberValue": "={{ $json.nbActions }}"
+            },
+            {
+              "key": "Lien GitHub|url",
+              "urlValue": "={{ $json.lienGithub }}"
+            }
+          ]
+        },
+        "blockUi": {
+          "blockValues": [
+            {
+              "textContent": "={{ $json.contenu }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2a61973c-512c-43bb-b78c-3b75c38b0c20",
+      "name": "Publier dans Notion",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "82eWw8kNfMWZTAM1",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "=A_REMPLACER_PAR_CHAT_ID",
+        "text": "=📢 *Nouveau brief publié sur Notion !*\n\n📌 *Titre* : {{ $('Code in JavaScript').item.json.titre }}\n✅ *Actions de conformité* : {{ $('Code in JavaScript').item.json.nbActions }}\n🔗 *Lien Notion* : {{ $json.url }}\n📂 *Archive GitHub* : {{ $('Code in JavaScript').item.json.lienGithub }}",
+        "additionalFields": {}
+      },
+      "id": "0ddcfa3a-5e8e-4db6-bc68-be59077e037e",
+      "name": "Notifier publication",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        0
+      ],
+      "webhookId": "2cce0b5e-a65a-42c6-a620-79c220732c30",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const texte = $input.first().json.data || \"\";\nconst nomFichier = $('Lire le brief validé').first().json.fileName || \"brief.md\";\n\nconst matchTitre = texte.match(/^#\\s+(.+)$/m);\nconst titre = matchTitre ? matchTitre[1].trim() : nomFichier.replace(/\\.md$/i, \"\");\n\nconst lignes = texte.split(/\\r?\\n/);\nconst nbActions = lignes.filter(l => /^\\s*[-*]\\s+/.test(l)).length;\n\n// Génère la date et l'heure actuelles au format ISO (ex: 2026-12-12T04:20:00.000Z)\nconst datePublication = new Date().toISOString();\n\nreturn [\n  {\n    json: {\n      titre,\n      nbActions,\n      datePublication,\n      contenu: texte,\n      nomFichier,\n      lienGithub: `https://github.com/veille-ia-afrique/veille-conformite-ia_gl/blob/main/valides/${nomFichier}`\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "7c739278-d25b-4c31-ac07-908f64c14e4c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "triggerOn": "folder",
+        "path": "/home/node/veille/valides",
+        "events": [
+          "add"
+        ],
+        "options": {
+          "awaitWriteFinish": true,
+          "ignoreInitial": true,
+          "usePolling": true
+        }
+      },
+      "type": "n8n-nodes-base.localFileTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "977c9dea-7fcb-4bff-8a22-45631069251d",
+      "name": "Local File Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Lire le brief validé": {
+      "main": [
+        [
+          {
+            "node": "Extraire le texte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraire le texte": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publier dans Notion": {
+      "main": [
+        [
+          {
+            "node": "Notifier publication",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Publier dans Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local File Trigger": {
+      "main": [
+        [
+          {
+            "node": "Lire le brief validé",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a41e5276-f0ec-4726-89e7-a98e1fac55ec",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "60c3418ea1bbd06a484a1e83cd74f358174898c32936441d650877ffe424bd27"
+  },
+  "nodeGroups": [],
+  "id": "IXzAGkaMkRJ49lDT",
+  "tags": []
+}

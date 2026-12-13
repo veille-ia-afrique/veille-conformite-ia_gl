@@ -19,5 +19,7 @@ Thèmes : [[Données personnelles]], [[Cybersécurité]]
 ## Historique
 - 2026-12-13 : fiche créée. https://au.int/en/treaties/african-union-convention-cyber-security-and-personal-data-protection
 
+- 2026-12-08 : page de suivi du statut des ratifications publiée ; applicabilité nationale à vérifier. https://au.int/en/treaties/african-union-convention-cyber-security-and-personal-data-protection
+
 ## Notes personnelles
 -

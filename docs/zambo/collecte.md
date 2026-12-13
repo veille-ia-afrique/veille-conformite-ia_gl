@@ -5,9 +5,8 @@
 2. Importer `n8n/collecte.json` (menu ⋯ > Import from file), puis `n8n/erreur.json`.
 3. Créer les identifiants dans n8n : OpenRouter (clé API), Telegram (jeton @BotFather), Google Service Account (JSON donné par Mireille). Jamais dans Git.
 4. Choisir ces identifiants dans les nœuds OpenRouter, Lire registre, Ecrire registre, Alerte Telegram, Prevenir.
-5. Remplacer REMPLACER_ID_DU_SHEET (partie de l'URL entre /d/ et /edit) et REMPLACER_CHAT_ID.
-6. Feuille `registre`, ligne 1 exactement :
-   date | source | titre | lien | categorie_ia | score | decision | commentaire | regle_mots | a_verifier
+5. Le Sheet est le registre commun de Mireille (onglet `Registre_Veille`), déjà renseigné dans les nœuds Lire/Ecrire registre.
+6. Colonnes : celles de `docs/contrats-echange.md` (ID … Date_export). Le workflow écrit `Classement_IA` (URGENT, A_LIRE, HORS_SUJET), `Decision_humaine = A_EXAMINER` et `Statut_export = NON_EXPORTÉ` ; un désaccord règle/IA est noté dans `Commentaire_humain`.
 7. Partager la feuille avec l'adresse e-mail du compte de service (Éditeur).
 8. Réglages du workflow collecte > Error workflow > « Veille - erreur ». Puis Publish / Active.
 

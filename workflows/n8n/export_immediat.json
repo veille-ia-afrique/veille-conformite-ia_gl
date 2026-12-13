@@ -26,8 +26,8 @@
       "name": "Get row(s) in sheet",
       "credentials": {
         "googleApi": {
-          "id": "1C70pQJRhVfjEZfM",
-          "name": "Google Service Account account"
+          "id": "gsVeilleCred0001",
+          "name": "Google Service Account veille"
         }
       }
     },
@@ -90,7 +90,7 @@
     {
       "parameters": {
         "operation": "write",
-        "fileName": "=/home/node/veille/{{ $json.fileName }}",
+        "fileName": "=/home/node/veille/veille/{{ $json.fileName }}",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
@@ -317,8 +317,8 @@
       "name": "Update row in sheet",
       "credentials": {
         "googleApi": {
-          "id": "1C70pQJRhVfjEZfM",
-          "name": "Google Service Account account"
+          "id": "gsVeilleCred0001",
+          "name": "Google Service Account veille"
         }
       }
     },

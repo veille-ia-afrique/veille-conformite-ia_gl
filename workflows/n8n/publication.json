@@ -82,9 +82,11 @@
     },
     {
       "parameters": {
-        "chatId": "=A_REMPLACER_PAR_CHAT_ID",
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
         "text": "=📢 *Nouveau brief publié sur Notion !*\n\n📌 *Titre* : {{ $('Code in JavaScript').item.json.titre }}\n✅ *Actions de conformité* : {{ $('Code in JavaScript').item.json.nbActions }}\n🔗 *Lien Notion* : {{ $json.url }}\n📂 *Archive GitHub* : {{ $('Code in JavaScript').item.json.lienGithub }}",
-        "additionalFields": {}
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
       },
       "id": "0ddcfa3a-5e8e-4db6-bc68-be59077e037e",
       "name": "Notifier publication",
@@ -95,7 +97,12 @@
         0
       ],
       "webhookId": "2cce0b5e-a65a-42c6-a620-79c220732c30",
-      "disabled": true
+      "credentials": {
+        "telegramApi": {
+          "id": "u7z9K9smVxIFDXIS",
+          "name": "Telegram account"
+        }
+      }
     },
     {
       "parameters": {
@@ -196,7 +203,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "a41e5276-f0ec-4726-89e7-a98e1fac55ec",
+  "versionId": "b66bc88c-1fa9-41a3-b749-dae488841b23",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "60c3418ea1bbd06a484a1e83cd74f358174898c32936441d650877ffe424bd27"

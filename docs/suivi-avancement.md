@@ -35,7 +35,7 @@
 | 6 | Installer la compétence et créer les 2 tâches cron | Marie Rachel | `hermes/declenchement.md` (lundi 9 h = une heure après l'export de 8 h) |
 | 7 | Ouvrir `coffre/` dans Obsidian, compléter les fiches, capture de la vue graphe | Bakari | `coffre/README.md` |
 | 8 | Créer les pages Notion Radar et À propos (base Briefs existante) | Yvan | Radar en 4 anneaux : corriger, surveiller, informer, écarter |
-| 9 | Inviter l'enseignant comme collaborateur du dépôt | Fresh Hottest | Settings → Collaborators |
+| 9 | ~~Inviter l'enseignant comme collaborateur~~ | — | Annulé : le prof a demandé à ne plus être invité |
 
 ### B. Chaque jour / chaque semaine (c'est ce qui fait la note)
 - **Chaque jour** : la collecte tourne à 8 h (PC allumé). Sinon, la lancer à la main et noter l'incident.

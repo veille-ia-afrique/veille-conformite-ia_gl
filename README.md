@@ -31,6 +31,8 @@ Projet réalisé par une équipe de 7 membres.
 ## Outils
 Git, GitHub, n8n, Google Sheets, Hermes,
 Obsidian, Notion et Telegram.
+
+**Espace Notion public (lecture seule)** : https://rounded-comb-3c2.notion.site/Veille-r-glementaire-IA-et-donn-es-435dd8c96de0803daee8d50d11e6242e
 ## Destinataire
 Lead développeur / responsable conformité (détail : `fiche-besoin.yaml`).
 

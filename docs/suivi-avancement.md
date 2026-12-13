@@ -45,3 +45,20 @@
 
 ### C. Fin de projet
 - `bilan.md` rempli avec les vrais chiffres ; test IA sur 20 éléments (`tests/evaluer_ia.py`) ; captures (historique n8n, Telegram, Notion, graphe) dans `preuves/` ; export .xlsx du registre ; support de soutenance.
+
+## 4. Mise à jour du 13/12/2026 (soir)
+
+| Étape | État | Preuve |
+|---|---|---|
+| PR #9 à #14 fusionnées dans `main` | ✅ | historique GitHub |
+| Collecte + classement IA (11 sources) | ✅ | `preuves/collecte-2026-12-13.json` (446 lus, 20 classés) |
+| Registre Google Sheets (compte de service) | ✅ | lignes 12 à 31 de `Registre_Veille` |
+| Qualification humaine | ✅ | 20 décisions (4 RETENU, 16 REJETE) par Evina |
+| Export immédiat automatique | ✅ | 6 fichiers dans `veille/`, statut `EXPORTÉ` |
+| Coffre Obsidian | ✅ (départ) | `coffre/` : 5 textes, 4 thèmes, 2 modèles |
+| Espace Notion (Briefs, Radar, À propos) | ✅ | espace « Veille réglementaire IA et données » |
+| Publication `valides/` → Notion → Telegram | ✅ activée | à prouver avec le premier brief validé |
+| Brief Hermes semaine 50 | ⏳ lundi 6 h | quotas IA gratuits épuisés le 13/12 (OpenRouter 50/j, Gemini 20/j) |
+| Bilan chiffré | ✅ | `bilan.md` (70 % d'accord IA / humain) |
+
+**Limite constatée :** les offres gratuites ne suffisent pas pour un agent comme Hermes (10 à 25 requêtes par brief). Pistes : crédit OpenRouter (1 000 requêtes/jour), clé d'un autre membre, ou modèle local (Ollama).

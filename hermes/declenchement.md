@@ -11,7 +11,7 @@ Responsable : Marie Rachel. Les commandes ci-dessous suivent la documentation He
 
 | Déclencheur | Condition | Action Hermes | Statut |
 |---|---|---|---|
-| Données disponibles | Nouveaux fichiers `*.json` dans `veille/` depuis la dernière exécution ; vérification toutes les 2 h (ou lancement manuel après un export) | Lire les éléments `retenu`, actualiser les fiches Obsidian (`coffre/`), **sans** produire de brief | À tester |
+| Données disponibles | Nouveaux fichiers `*.md` dans `veille/` (format `docs/format-export-hermes.md`) depuis la dernière exécution ; vérification toutes les 2 h (ou lancement manuel après un export) | Lire les éléments `retenu`, actualiser les fiches Obsidian (`coffre/`), **sans** produire de brief | À tester |
 | Brief hebdomadaire | Chaque lundi à 9 h (expression cron `0 9 * * 1`), ou lancement manuel | Lire les éléments retenus de la semaine, actualiser les fiches, produire `brouillons/brief-AAAA-Sww.md` | À tester |
 | Lancement manuel | Démonstration, rattrapage, machine éteinte au moment prévu | Même action que le déclencheur concerné | À tester |
 
@@ -37,8 +37,8 @@ Copier ou lier `hermes/skills/brief-veille/` dans le dossier de skills de Hermes
 
 ## Permissions et confidentialité
 - Dossier de travail de l'agent : la racine du dépôt cloné, sans accès au reste du disque.
-- Lecture : `veille/`, `coffre/technologies/`, `coffre/vulnerabilites/`, `coffre/modeles/`, `fiche-besoin.yaml`.
-- Écriture : `brouillons/`, fiches de `coffre/technologies/` et `coffre/vulnerabilites/`.
+- Lecture : `veille/`, `coffre/textes/`, `coffre/modeles/`, `fiche-besoin.yaml`.
+- Écriture : `brouillons/`, `coffre/textes/`.
 - Interdit : `valides/`, `.env`, clés et jetons, `n8n/`, `.git/`, notes privées.
 - Le modèle (OpenRouter ou autre, clé `AI_API_KEY` dans `.env`, jamais versionnée) ne reçoit que du contenu public : exports de `veille/` et fiches publiques. **Notes privées Obsidian : à placer hors du coffre versionné ou dans `coffre/_prive/`** (à confirmer avec Bakari Officiel ; à ajouter alors à `.gitignore` par Fresh Hottest).
 - Pour des données sensibles : modèle local (Ollama) plutôt que modèle externe.

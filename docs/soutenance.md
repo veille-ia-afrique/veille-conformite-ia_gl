@@ -8,10 +8,10 @@
 | 6:00 | Analyse Hermes + coffre Obsidian | Marie Rachel, Bakari | Tâche cron, brouillon produit, fiche mise à jour, vue graphe |
 | 8:00 | Relecture et validation | Relecteur de la semaine | Diff Git brouillon → version validée, checklist cochée |
 | 9:30 | Publication | Yvan | Déplacer dans `valides/` → page Notion + Telegram « brief publié », Radar |
-
-Lien Notion public à montrer : https://rounded-comb-3c2.notion.site/Veille-r-glementaire-IA-et-donn-es-435dd8c96de0803daee8d50d11e6242e
 | 11:00 | Architecture, bilan, limites | Fresh Hottest | Schéma du README, chiffres de `bilan.md`, ce qu'on changerait |
 | 13:00 | Questions | Tous | |
+
+Lien Notion public à montrer : https://rounded-comb-3c2.notion.site/Veille-r-glementaire-IA-et-donn-es-435dd8c96de0803daee8d50d11e6242e
 
 **Plan B si une démo échoue** (réseau, modèle gratuit limité) : captures dans `preuves/` + historique des exécutions n8n.
 

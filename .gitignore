@@ -1,0 +1,21 @@
+# Secrets : jamais dans le dépôt
+.env
+.env.*
+!.env.example
+*credentials*.json
+*service-account*.json
+*.pem
+*.key
+
+# Obsidian : configuration locale et notes privées
+.obsidian/workspace*
+.obsidian/cache
+coffre/.obsidian/workspace*
+coffre/_prive/
+
+# Système / éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+__pycache__/
+*.pyc

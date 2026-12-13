@@ -2,17 +2,6 @@
   "name": "export_immediat",
   "nodes": [
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        0,
-        0
-      ],
-      "id": "55c0677f-34db-4b8f-b9ec-652cfc4230bf",
-      "name": "When clicking ‘Execute workflow’"
-    },
-    {
       "parameters": {
         "authentication": "serviceAccount",
         "documentId": {
@@ -37,8 +26,8 @@
       "name": "Get row(s) in sheet",
       "credentials": {
         "googleApi": {
-          "id": "1C70pQJRhVfjEZfM",
-          "name": "Google Service Account account"
+          "id": "gsVeilleCred0001",
+          "name": "Google Service Account veille"
         }
       }
     },
@@ -101,7 +90,7 @@
     {
       "parameters": {
         "operation": "write",
-        "fileName": "=/home/node/veille/{{ $json.fileName }}",
+        "fileName": "=/home/node/veille/veille/{{ $json.fileName }}",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
@@ -328,25 +317,33 @@
       "name": "Update row in sheet",
       "credentials": {
         "googleApi": {
-          "id": "1C70pQJRhVfjEZfM",
-          "name": "Google Service Account account"
+          "id": "gsVeilleCred0001",
+          "name": "Google Service Account veille"
         }
       }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "a072a19a-c5e3-47a3-933d-85020e9cce2c",
+      "name": "Schedule Trigger"
     }
   ],
   "pinData": {},
   "connections": {
-    "When clicking ‘Execute workflow’": {
-      "main": [
-        [
-          {
-            "node": "Get row(s) in sheet",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Get row(s) in sheet": {
       "main": [
         [
@@ -390,6 +387,17 @@
           }
         ]
       ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -397,7 +405,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "e2b22931-4374-47e9-bceb-1920e5b7200d",
+  "versionId": "1531fdbe-3613-4158-b8c1-3badfcedada5",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "609705c0140dbd417700c46028aea4fa2f54ff1c2fa835a352b50e15c8154bd4"

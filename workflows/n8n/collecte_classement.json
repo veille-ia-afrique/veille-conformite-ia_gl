@@ -99,8 +99,8 @@
       "alwaysOutputData": true,
       "credentials": {
         "googleApi": {
-          "id": "ZDajGDyWmfPvCNeF",
-          "name": "Google Sheets account"
+          "id": "gsVeilleCred0001",
+          "name": "Google Service Account veille"
         }
       }
     },
@@ -156,23 +156,23 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-3.5-flash-lite",
+        "model": "nvidia/nemotron-3.5-lightning:free",
         "options": {
           "temperature": 0
         }
       },
       "id": "d879b61d-3597-4a45-8943-e8fa77e5f031",
-      "name": "Gemini",
-      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "name": "OpenRouter",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
       "typeVersion": 1,
       "position": [
         -320,
         384
       ],
       "credentials": {
-        "googlePalmApi": {
-          "id": "VXVx1ibPzhB94krL",
-          "name": "Google Gemini(PaLM) Api account 2"
+        "openRouterApi": {
+          "id": "zSOIUajDOQgjz4c3",
+          "name": "OpenRouter account"
         }
       }
     },
@@ -478,8 +478,8 @@
       ],
       "credentials": {
         "googleApi": {
-          "id": "ZDajGDyWmfPvCNeF",
-          "name": "Google Sheets account"
+          "id": "gsVeilleCred0001",
+          "name": "Google Service Account veille"
         }
       }
     },
@@ -517,7 +517,7 @@
     },
     {
       "parameters": {
-        "chatId": "1890293696",
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
         "text": "=🚨 <b>URGENT</b> — {{ $json.Source }}\n{{ $json.Titre.replace(/&/g,'&amp;').replace(/</g,'&lt;') }}\nRaison : {{ $json._raison }}\n{{ $json.URL.replace(/&/g,'&amp;') }}",
         "additionalFields": {
           "appendAttribution": false,
@@ -535,7 +535,7 @@
       "webhookId": "4edd8549-8715-460c-b03f-cd7774b66252",
       "credentials": {
         "telegramApi": {
-          "id": "mKMgfLDRe5JHSGQh",
+          "id": "tgVeilleCred0001",
           "name": "Telegram account"
         }
       }
@@ -712,7 +712,7 @@
         ]
       ]
     },
-    "Gemini": {
+    "OpenRouter": {
       "ai_languageModel": [
         [
           {

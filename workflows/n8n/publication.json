@@ -57,7 +57,22 @@
         "blockUi": {
           "blockValues": [
             {
-              "textContent": "={{ $json.contenu }}"
+              "textContent": "={{ $json.blocs[0] }}"
+            },
+            {
+              "textContent": "={{ $json.blocs[1] }}"
+            },
+            {
+              "textContent": "={{ $json.blocs[2] }}"
+            },
+            {
+              "textContent": "={{ $json.blocs[3] }}"
+            },
+            {
+              "textContent": "={{ $json.blocs[4] }}"
+            },
+            {
+              "textContent": "={{ $json.blocs[5] }}"
             }
           ]
         },
@@ -104,7 +119,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const texte = $input.first().json.data || \"\";\nconst nomFichier = $('Lire le brief validé').first().json.fileName || \"brief.md\";\n\nconst matchTitre = texte.match(/^#\\s+(.+)$/m);\nconst titre = matchTitre ? matchTitre[1].trim() : nomFichier.replace(/\\.md$/i, \"\");\n\nconst lignes = texte.split(/\\r?\\n/);\nconst nbActions = lignes.filter(l => /^\\s*[-*]\\s+/.test(l)).length;\n\n// Génère la date et l'heure actuelles au format ISO (ex: 2026-12-12T04:20:00.000Z)\nconst datePublication = new Date().toISOString();\n\nreturn [\n  {\n    json: {\n      titre,\n      nbActions,\n      datePublication,\n      contenu: texte,\n      nomFichier,\n      lienGithub: `https://github.com/veille-ia-afrique/veille-conformite-ia_gl/blob/main/valides/${nomFichier}`\n    }\n  }\n];"
+        "jsCode": "const texte = $input.first().json.data || \"\";\nconst nomFichier = $('Lire le brief validé').first().json.fileName || \"brief.md\";\n\nconst matchTitre = texte.match(/^#\\s+(.+)$/m);\nconst titre = matchTitre ? matchTitre[1].trim() : nomFichier.replace(/\\.md$/i, \"\");\n\nconst lignes = texte.split(/\\r?\\n/);\nconst nbActions = lignes.filter(l => /^\\s*[-*]\\s+/.test(l)).length;\n\n// Génère la date et l'heure actuelles au format ISO (ex: 2026-12-12T04:20:00.000Z)\nconst datePublication = new Date().toISOString();\n\n// Notion limite chaque bloc a 2000 caracteres : on decoupe par lignes\nconst morceaux = [\"\"];\nfor (const l of lignes) {\n  if ((morceaux[morceaux.length - 1] + l).length > 1900) morceaux.push(\"\");\n  morceaux[morceaux.length - 1] += l.slice(0, 1900) + \"\\n\";\n}\nconst blocs = [0, 1, 2, 3, 4, 5].map(i => morceaux[i] || \" \");\n\nreturn [\n  {\n    json: {\n      titre,\n      nbActions,\n      datePublication,\n      contenu: texte,\n      blocs,\n      nomFichier,\n      lienGithub: `https://github.com/veille-ia-afrique/veille-conformite-ia_gl/blob/main/valides/${nomFichier}`\n    }\n  }\n];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

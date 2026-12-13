@@ -34,10 +34,8 @@
         "resource": "databasePage",
         "databaseId": {
           "__rl": true,
-          "value": "433f6f3e-1e81-80cc-a366-c01741a1859c",
-          "mode": "list",
-          "cachedResultName": "Briefs",
-          "cachedResultUrl": "https://app.notion.com/p/433f6f3e1e8180cca366c01741a1859c"
+          "value": "435dd8c9-6de0-81ae-941c-f652bd6c680b",
+          "mode": "id"
         },
         "title": "={{ $json.titre }}",
         "propertiesUi": {

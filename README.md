@@ -35,6 +35,7 @@ Obsidian, Notion et Telegram.
 **Espace Notion public (lecture seule)** : https://rounded-comb-3c2.notion.site/Veille-r-glementaire-IA-et-donn-es-435dd8c96de0803daee8d50d11e6242e
 
 **Bonus (au-delà du cahier des charges)** : assistant Telegram de conformité (Hermes), tableau de bord de la qualité de l'IA, calendrier des échéances (.ics + rappels Telegram), validation depuis Telegram avec boutons. Détails : [docs/bonus.md](docs/bonus.md).
+
 ## Destinataire
 Lead développeur / responsable conformité (détail : `fiche-besoin.yaml`).
 

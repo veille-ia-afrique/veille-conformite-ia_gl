@@ -1,0 +1,65 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Veille IA et donnees//FR
+X-WR-CALNAME:Echeances de conformite
+BEGIN:VEVENT
+UID:VEILLE-006@veille
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20101221
+SUMMARY:Échéance Législation nationale : Loi 2010/012 : cybersécurité et cybercriminalité
+DESCRIPTION:Sécuriser les accès et journaux applicatifs – https://www.camgovca.cm/en/regulation-policy/laws-and-regulations.html
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Echeance dans 7 jours
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:VEILLE-005@veille
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20241223
+SUMMARY:Échéance Législation nationale : Loi 2024/017 : protection des données au Cameroun
+DESCRIPTION:Identifier les obligations des responsables de traitement – https://www.prc.cm/fr/actualites/actes/lois/7588
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Echeance dans 7 jours
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:VEILLE-001@veille
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20260802
+SUMMARY:Échéance AI Act : AI Act : obligations de transparence
+DESCRIPTION:Documenter les modèles et informer les utilisateurs – https://eur-lex.europa.eu/legal-content/FR/ALL/?uri=CELEX:32024R1689
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Echeance dans 7 jours
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:VEILLE-002@veille
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261211
+SUMMARY:Échéance RGPD : RGPD : guide CNIL sur l'IA et les données
+DESCRIPTION:Appliquer la minimisation dès la collecte – https://www.cnil.fr
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Echeance dans 7 jours
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:VEILLE-009@veille
+DTSTAMP:20261214T000000Z
+DTSTART;VALUE=DATE:20261212
+SUMMARY:Échéance Sécurité applicative : Alerte sécurité critique sur composant web
+DESCRIPTION:Mettre à jour les dépendances exposées – https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Echeance dans 7 jours
+END:VALARM
+END:VEVENT
+END:VCALENDAR

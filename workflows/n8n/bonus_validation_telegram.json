@@ -1,0 +1,270 @@
+{
+  "id": "bonusValidTg001",
+  "name": "bonus_validation_telegram",
+  "nodes": [
+    {
+      "id": "bonus0014",
+      "name": "Lancer a la main",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "bonus0015",
+      "name": "Lire registre",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1V9kEjKR6o89sNxDz-8StFqhN34Z93C8bixC45cAhrl8/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Registre_Veille",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleApi": {
+          "id": "gsVeilleCred0001",
+          "name": "Google Service Account veille"
+        }
+      }
+    },
+    {
+      "id": "bonus0016",
+      "name": "Choisir un element",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Prend le prochain élément à examiner (les URGENT d'abord)\nconst rows = $input.all().map(i => i.json).filter(r => String(r.Decision_humaine || '').toUpperCase() === 'A_EXAMINER');\nrows.sort((a, b) => (b.Classement_IA === 'URGENT') - (a.Classement_IA === 'URGENT'));\nif (!rows.length) return [];\nconst r = rows[0];\nconst message = (r.Classement_IA === 'URGENT' ? '🚨 URGENT selon l\\'IA' : '📰 ' + r.Classement_IA + ' selon l\\'IA') + '\\n\\n' +\n  r.Titre + '\\nSource : ' + r.Source + ' (' + r.Date_publication + ')\\n' + r.URL + '\\n\\n' +\n  (r.Commentaire_humain ? '⚠️ ' + r.Commentaire_humain + '\\n\\n' : '') + 'Retenir cet élément dans la veille ?';\nreturn [{ json: { ID: r.ID, message } }];"
+      }
+    },
+    {
+      "id": "bonus0017",
+      "name": "Demander la decision",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "message": "={{ $json.message }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "✅ Retenir",
+            "disapproveLabel": "❌ Rejeter"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "tgVeilleCred0001",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "bonus0018",
+      "name": "Traduire la reponse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const d = $json.data || {};\nconst approuve = d.approved === true || d.approved === 'true';\nreturn [{ json: { ID: $('Choisir un element').first().json.ID, Decision_humaine: approuve ? 'RETENU' : 'REJETE',\n  Commentaire_humain: 'Décision prise depuis Telegram le ' + new Date().toLocaleString('fr-FR', { timeZone: 'Africa/Douala' }) } }];"
+      }
+    },
+    {
+      "id": "bonus0019",
+      "name": "Mettre a jour le registre",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1200,
+        300
+      ],
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1V9kEjKR6o89sNxDz-8StFqhN34Z93C8bixC45cAhrl8/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Registre_Veille",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $json.ID }}",
+            "Decision_humaine": "={{ $json.Decision_humaine }}",
+            "Commentaire_humain": "={{ $json.Commentaire_humain }}"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Decision_humaine",
+              "displayName": "Decision_humaine",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Commentaire_humain",
+              "displayName": "Commentaire_humain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleApi": {
+          "id": "gsVeilleCred0001",
+          "name": "Google Service Account veille"
+        }
+      }
+    },
+    {
+      "id": "bonus0020",
+      "name": "Confirmer",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        300
+      ],
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $('Traduire la reponse').item.json.Decision_humaine === 'RETENU' ? '✅ ' + $('Traduire la reponse').item.json.ID + ' retenu : export automatique dans la minute.' : '❌ ' + $('Traduire la reponse').item.json.ID + ' rejeté.' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "tgVeilleCred0001",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Lancer a la main": {
+      "main": [
+        [
+          {
+            "node": "Lire registre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire registre": {
+      "main": [
+        [
+          {
+            "node": "Choisir un element",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choisir un element": {
+      "main": [
+        [
+          {
+            "node": "Demander la decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demander la decision": {
+      "main": [
+        [
+          {
+            "node": "Traduire la reponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traduire la reponse": {
+      "main": [
+        [
+          {
+            "node": "Mettre a jour le registre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mettre a jour le registre": {
+      "main": [
+        [
+          {
+            "node": "Confirmer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Douala"
+  },
+  "pinData": {}
+}

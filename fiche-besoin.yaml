@@ -1,0 +1,99 @@
+# Fiche besoin — Veille réglementaire IA et données
+# Responsable : Evina (méthode, besoin et sources)
+# Statut : proposition à faire valider par l'enseignant (Evaris Fomekong)
+# Dernière mise à jour : 2026-12-13
+
+sujet: >
+  Veille réglementaire africaine et européenne sur l'intelligence artificielle
+  et la protection des données personnelles (AI Act, RGPD, Convention de Malabo,
+  lois camerounaises), appliquée à un projet logiciel qui utilise de l'IA.
+
+destinataire:
+  principal: Lead développeur / responsable technique d'une équipe web et IA
+  secondaire: Responsable conformité (ou DPO) de l'organisation
+  profil: >
+    Connaît le développement (applications, modèles, données) mais n'est pas
+    juriste. A besoin d'actions concrètes et datées, pas d'analyse juridique longue.
+
+decision_visee: >
+  Que devons-nous mettre en conformité dans nos applications, nos modèles et
+  nos données, et pour quand ?
+decisions_concretes:
+  - Lancer une action de mise en conformité maintenant (échéance proche ou dépassée).
+  - Planifier une action dans la feuille de route (échéance connue mais lointaine).
+  - Surveiller un texte en projet ou une consultation sans agir encore.
+  - Écarter une information sans impact sur le projet.
+
+domaines:
+  IABD: Obligations sur les modèles d'IA et les données (entraînement, qualité, transparence, droits des personnes).
+  GL: Obligations sur les applications (information des utilisateurs, consentement, sécurité, journalisation).
+
+perimetre:
+  zones: [Union européenne, Union africaine, Cameroun]
+  textes_suivis:
+    - "AI Act — Règlement (UE) 2024/1689"
+    - "RGPD — Règlement (UE) 2016/679"
+    - "Convention de Malabo (Union africaine, 2014)"
+    - "Cameroun — Loi n° 2024/017 du 23 décembre 2024 (données personnelles)"
+    - "Cameroun — Loi n° 2010/012 du 21 décembre 2010 (cybersécurité)"
+  types_information:
+    - Nouveau texte, modification ou rectificatif publié au journal officiel.
+    - Date d'entrée en vigueur ou d'application d'une disposition.
+    - Lignes directrices, avis et codes de pratique des autorités (Commission, EDPB, CNIL).
+    - Sanctions et décisions qui précisent l'interprétation d'une obligation.
+    - Ratifications de la Convention de Malabo et nouvelles lois africaines sur les données.
+  langues: [français, anglais]
+
+exclusions:
+  - Actualité IA générale sans lien avec une obligation (nouveaux modèles, levées de fonds).
+  - Avis techniques de vulnérabilités logicielles (couverts par une autre veille).
+  - Réglementations hors UE / Afrique (États-Unis, Chine) sauf impact direct sur un texte suivi.
+  - Opinions, tribunes et contenus marketing de cabinets sans référence à un texte officiel.
+  - Conseil juridique : la veille signale, elle ne remplace pas un juriste.
+
+frequence:
+  collecte: quotidienne (n8n, 8 h)
+  qualification: chaque jour ou tous les deux jours (rotation de l'équipe)
+  export_retenus: immédiat après décision « retenu » + export consolidé le lundi matin
+  brief: hebdomadaire, le lundi (brouillon Hermes puis relecture humaine)
+  alerte: immédiate sur Telegram pour chaque élément « urgent »
+
+livrable:
+  format: Brief Markdown de 300 mots maximum, publié dans Notion après validation
+  structure: [Urgent, À lire, Signaux faibles]
+  regles:
+    - Un lien vers la source officielle sur chaque ligne.
+    - Pour chaque obligation - texte, article, domaine (IABD/GL), action proposée, échéance.
+    - Distinguer date de publication, d'entrée en vigueur et d'application.
+    - Aucune date ni obligation inventée ; en cas de doute écrire « à vérifier ».
+    - Relu et signé par un membre avant publication (checklist docs/evina/checklist-relecture.md).
+
+criteres_urgence:
+  urgent:
+    - Échéance d'application à moins de 3 mois, ou déjà passée, pour un texte suivi.
+    - Nouvelle interdiction ou sanction qui touche une pratique courante (IA ou données).
+    - Nouveau texte officiel adopté qui s'applique au Cameroun ou à l'UE.
+  a_lire:
+    - Lignes directrices, avis, codes de pratique, consultations en cours.
+    - Échéance connue à plus de 3 mois.
+  hors_sujet:
+    - Tout ce qui relève des exclusions.
+
+grille_qualification:   # score sur 10 inscrit dans le registre Google Sheets
+  fiabilite_source:    {max: 3, regle: "3 texte officiel ou autorité ; 2 média spécialisé citant le texte ; 1 autre"}
+  pertinence_projet:   {max: 3, regle: "3 touche directement nos modèles, données ou applications ; 1 contexte général"}
+  urgence_echeance:    {max: 2, regle: "2 échéance < 3 mois ou passée ; 1 échéance connue ; 0 aucune"}
+  actionnabilite:      {max: 2, regle: "2 action concrète identifiable ; 1 à surveiller ; 0 rien à faire"}
+  seuil_retenu: 6      # score >= 6 => décision « retenu » proposée (l'humain tranche)
+
+sources: voir sources.md (14 sources, dont 10 primaires)
+
+indicateurs_bilan:
+  - Nombre d'éléments collectés par source.
+  - Part des éléments retenus.
+  - Taux d'accord entre classement IA et décision humaine.
+  - Nombre de briefs publiés et retours du destinataire.
+
+confidentialite:
+  - Seuls des contenus publics (textes officiels, communiqués) sont envoyés au modèle cloud gratuit.
+  - Les informations internes sur le projet analysé et les notes privées Obsidian ne sortent jamais.

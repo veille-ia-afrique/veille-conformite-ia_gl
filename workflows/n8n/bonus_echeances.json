@@ -1,0 +1,225 @@
+{
+  "id": "bonusEcheances01",
+  "name": "bonus_echeances",
+  "nodes": [
+    {
+      "id": "bonus0007",
+      "name": "Chaque jour 7h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bonus0008",
+      "name": "Lancer a la main",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "bonus0009",
+      "name": "Lire registre",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1V9kEjKR6o89sNxDz-8StFqhN34Z93C8bixC45cAhrl8/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Registre_Veille",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleApi": {
+          "id": "gsVeilleCred0001",
+          "name": "Google Service Account veille"
+        }
+      }
+    },
+    {
+      "id": "bonus0010",
+      "name": "Calculer les echeances",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Échéances de conformité des éléments retenus : rappels J-30, J-7, J-1, J0 + fichier agenda .ics\nconst parse = s => { s = String(s || '').trim(); let m = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return new Date(+m[1], m[2] - 1, +m[3]);\n  m = s.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})/); if (m) return new Date(+m[3], m[2] - 1, +m[1]); return null; };\nconst auj = new Date(); auj.setHours(0, 0, 0, 0);\nlet manuel = false; try { manuel = $('Lancer a la main').isExecuted; } catch (e) {}\nconst ech = $input.all().map(i => i.json)\n  .filter(r => String(r.Decision_humaine || '').toUpperCase() === 'RETENU')\n  .map(r => ({ r, d: parse(r.Echeance_conformite) || parse(r.Date_application) }))\n  .filter(x => x.d)\n  .map(x => ({ ...x, jours: Math.round((x.d - auj) / 86400000) }))\n  .sort((a, b) => a.d - b.d);\nconst ymd = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');\nconst esc = s => String(s || '').replace(/[\\\\;,]/g, m => '\\\\' + m).replace(/\\n/g, ' ');\nconst ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Veille IA et donnees//FR', 'X-WR-CALNAME:Echeances de conformite']\n  .concat(...ech.map(x => ['BEGIN:VEVENT', 'UID:' + x.r.ID + '@veille', 'DTSTAMP:' + ymd(auj) + 'T000000Z', 'DTSTART;VALUE=DATE:' + ymd(x.d),\n    'SUMMARY:' + esc('Échéance ' + (x.r.Reglementation || '') + ' : ' + x.r.Titre).slice(0, 200),\n    'DESCRIPTION:' + esc((x.r.Obligation_identifiee || 'Obligation à vérifier') + ' – ' + x.r.URL),\n    'BEGIN:VALARM', 'TRIGGER:-P7D', 'ACTION:DISPLAY', 'DESCRIPTION:Echeance dans 7 jours', 'END:VALARM', 'END:VEVENT']))\n  .concat(['END:VCALENDAR']).join('\\r\\n');\nconst rappels = ech.filter(x => [30, 7, 1, 0].includes(x.jours));\nconst aVenir = ech.filter(x => x.jours >= 0 && x.jours <= 90);\nconst liste = (manuel ? aVenir : rappels).map(x => '• ' + (x.jours === 0 ? \"AUJOURD'HUI\" : 'J-' + x.jours) + ' (' + x.d.toLocaleDateString('fr-FR') + ') – ' +\n  (x.r.Reglementation || '') + ' : ' + String(x.r.Titre).replace(/&/g, '&amp;').replace(/</g, '&lt;').slice(0, 110) + (x.r.Obligation_identifiee ? '\\n   Action : ' + x.r.Obligation_identifiee : ''));\nconst texte = '📅 <b>Échéances de conformité</b>\\n' + (liste.length ? liste.join('\\n') : 'Aucune échéance dans les 90 prochains jours.') +\n  '\\n\\n' + ech.length + ' échéance(s) dans le fichier agenda veille/echeances.ics';\nreturn [{ json: { texte, envoyer: manuel || rappels.length > 0, nb: ech.length },\n  binary: { data: { data: Buffer.from(ics, 'utf8').toString('base64'), mimeType: 'text/calendar', fileName: 'echeances.ics' } } }];"
+      }
+    },
+    {
+      "id": "bonus0011",
+      "name": "Ecrire echeances.ics",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "/home/node/veille/veille/echeances.ics",
+        "options": {}
+      }
+    },
+    {
+      "id": "bonus0012",
+      "name": "Si rappel a envoyer",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "env",
+              "leftValue": "={{ $('Calculer les echeances').item.json.envoyer }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bonus0013",
+      "name": "Rappel Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        300
+      ],
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $('Calculer les echeances').item.json.texte }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "tgVeilleCred0001",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Chaque jour 7h": {
+      "main": [
+        [
+          {
+            "node": "Lire registre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lancer a la main": {
+      "main": [
+        [
+          {
+            "node": "Lire registre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire registre": {
+      "main": [
+        [
+          {
+            "node": "Calculer les echeances",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculer les echeances": {
+      "main": [
+        [
+          {
+            "node": "Ecrire echeances.ics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ecrire echeances.ics": {
+      "main": [
+        [
+          {
+            "node": "Si rappel a envoyer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Si rappel a envoyer": {
+      "main": [
+        [
+          {
+            "node": "Rappel Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Douala"
+  },
+  "pinData": {}
+}

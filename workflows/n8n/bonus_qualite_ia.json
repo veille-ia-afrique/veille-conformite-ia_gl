@@ -1,0 +1,304 @@
+{
+  "id": "bonusQualiteIA01",
+  "name": "bonus_qualite_ia",
+  "nodes": [
+    {
+      "id": "bonus0001",
+      "name": "Chaque lundi 8h30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bonus0002",
+      "name": "Lancer a la main",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "bonus0003",
+      "name": "Lire registre",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1V9kEjKR6o89sNxDz-8StFqhN34Z93C8bixC45cAhrl8/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Registre_Veille",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleApi": {
+          "id": "gsVeilleCred0001",
+          "name": "Google Service Account veille"
+        }
+      }
+    },
+    {
+      "id": "bonus0004",
+      "name": "Calculer la matrice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Compare le classement de l'IA à la décision humaine (lignes déjà décidées)\nconst lignes = $input.all().map(i => i.json)\n  .filter(r => ['RETENU', 'REJETE', 'REJETÉ'].includes(String(r.Decision_humaine || '').toUpperCase()));\nconst retenu = r => String(r.Decision_humaine).toUpperCase() === 'RETENU';\nconst ia = r => String(r.Classement_IA || '').toUpperCase();\nlet accords = 0, vraisUrgents = 0, fauxUrgents = 0, urgentsRates = 0, aLireRetenus = 0, horsSujetRejetes = 0;\nfor (const r of lignes) {\n  const iaPositif = ia(r) === 'URGENT' || ia(r) === 'A_LIRE';\n  if (iaPositif === retenu(r)) accords++;\n  if (ia(r) === 'URGENT' && retenu(r)) vraisUrgents++;\n  if (ia(r) === 'URGENT' && !retenu(r)) fauxUrgents++;\n  if (ia(r) === 'HORS_SUJET' && retenu(r)) urgentsRates++;\n  if (ia(r) === 'A_LIRE' && retenu(r)) aLireRetenus++;\n  if (ia(r) === 'HORS_SUJET' && !retenu(r)) horsSujetRejetes++;\n}\nconst n = lignes.length;\nconst taux = n ? Math.round(accords * 100 / n) : 0;\nconst date = new Date().toISOString().slice(0, 10);\nconst commentaire = taux >= 80 ? 'IA fiable' : taux >= 60 ? 'IA utile mais à surveiller' : 'IA peu fiable : revoir les catégories';\nconst texte = '📊 <b>Qualité de l\\'IA</b> (' + date + ')\\n' +\n  'Éléments décidés par un humain : ' + n + '\\n' +\n  '✅ Accord IA / humain : ' + accords + '/' + n + ' (' + taux + ' %)\\n' +\n  '🚨 Vrais urgents : ' + vraisUrgents + '\\n' +\n  '⚠️ Faux urgents (IA « urgent », humain « rejeté ») : ' + fauxUrgents + '\\n' +\n  '❗ Ratés (IA « hors sujet », humain « retenu ») : ' + urgentsRates + '\\n' +\n  '→ ' + commentaire;\nreturn [{ json: { Date: date, Elements_decides: n, Accords: accords, 'Taux_accord_%': taux, Vrais_urgents: vraisUrgents,\n  Faux_urgents: fauxUrgents, Urgents_rates: urgentsRates, IA_a_lire_retenus: aLireRetenus, IA_hors_sujet_rejetes: horsSujetRejetes,\n  Commentaire: commentaire, texte } }];"
+      }
+    },
+    {
+      "id": "bonus0005",
+      "name": "Ajouter au tableau de bord",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        200
+      ],
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1V9kEjKR6o89sNxDz-8StFqhN34Z93C8bixC45cAhrl8/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Qualite_IA",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json['Date'] }}",
+            "Elements_decides": "={{ $json['Elements_decides'] }}",
+            "Accords": "={{ $json['Accords'] }}",
+            "Taux_accord_%": "={{ $json['Taux_accord_%'] }}",
+            "Vrais_urgents": "={{ $json['Vrais_urgents'] }}",
+            "Faux_urgents": "={{ $json['Faux_urgents'] }}",
+            "Urgents_rates": "={{ $json['Urgents_rates'] }}",
+            "IA_a_lire_retenus": "={{ $json['IA_a_lire_retenus'] }}",
+            "IA_hors_sujet_rejetes": "={{ $json['IA_hors_sujet_rejetes'] }}",
+            "Commentaire": "={{ $json['Commentaire'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Elements_decides",
+              "displayName": "Elements_decides",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Accords",
+              "displayName": "Accords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Taux_accord_%",
+              "displayName": "Taux_accord_%",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Vrais_urgents",
+              "displayName": "Vrais_urgents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Faux_urgents",
+              "displayName": "Faux_urgents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Urgents_rates",
+              "displayName": "Urgents_rates",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "IA_a_lire_retenus",
+              "displayName": "IA_a_lire_retenus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "IA_hors_sujet_rejetes",
+              "displayName": "IA_hors_sujet_rejetes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Commentaire",
+              "displayName": "Commentaire",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleApi": {
+          "id": "gsVeilleCred0001",
+          "name": "Google Service Account veille"
+        }
+      }
+    },
+    {
+      "id": "bonus0006",
+      "name": "Resume Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        400
+      ],
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $json.texte }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "tgVeilleCred0001",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Chaque lundi 8h30": {
+      "main": [
+        [
+          {
+            "node": "Lire registre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lancer a la main": {
+      "main": [
+        [
+          {
+            "node": "Lire registre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire registre": {
+      "main": [
+        [
+          {
+            "node": "Calculer la matrice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculer la matrice": {
+      "main": [
+        [
+          {
+            "node": "Ajouter au tableau de bord",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Resume Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Douala"
+  },
+  "pinData": {}
+}

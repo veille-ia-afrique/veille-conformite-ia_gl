@@ -47,7 +47,7 @@ Pour l'importer dans Google Agenda : Paramètres → Importer et exporter → Im
 
 Le workflow prend le prochain élément `A_EXAMINER` du registre (les URGENT d'abord) et l'envoie sur Telegram avec deux boutons **✅ Retenir** / **❌ Rejeter** (opération « Send and wait for response » du nœud Telegram). Le workflow attend le clic, écrit la décision dans le Sheet avec un commentaire daté, puis confirme sur Telegram. Si c'est « Retenir », `export_immediat` crée la fiche dans la minute.
 
-- **Limite connue** : n8n tourne sur le PC sans adresse publique ; le bouton ouvre une page `localhost:5678`. Le clic doit donc se faire **depuis Telegram Desktop sur le PC** où tourne n8n. En production, il faudrait héberger n8n avec une adresse HTTPS.
+- **Limite connue** : n8n tourne sur le PC sans adresse publique ; le bouton ouvre une page `http://127.0.0.1:5678` (Telegram refuse les boutons vers `localhost`, d'où la variable `WEBHOOK_URL=http://127.0.0.1:5678/` au lancement du conteneur n8n). Le clic doit donc se faire **depuis Telegram Desktop sur le PC** où tourne n8n. En production, il faudrait héberger n8n avec une adresse HTTPS.
 - La décision reste humaine : le bouton ne fait que transporter la décision.
 
 ## Démonstration (3 minutes)

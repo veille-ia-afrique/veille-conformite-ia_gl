@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Vérifie un brouillon de brief de veille contre les règles du skill brief-veille.
+"""Vérifie un brouillon de brief de veille réglementaire contre les règles du skill brief-veille.
 
-Usage : python3 hermes/tests/check_brief.py <brouillon.md> <dossier_veille>
-Exemple : python3 hermes/tests/check_brief.py brouillons/brief-2026-S50.md veille/
+Usage : python check_brief.py <brouillon.md> <dossier_veille>
+Exemple : python check_brief.py brouillons/brief-2026-S50.md veille/
 
-Contrôles : 300 mots max, 3 sections dans l'ordre, un lien par puce, liens et
-identifiants/versions présents dans les exports (anti-invention), pas de secret.
-Code de sortie 0 si tout est conforme, 1 sinon.
+Lit les exports Markdown (en-tête YAML, voir docs/format-export-hermes.md).
+Contrôles : 300 mots max, 3 sections dans l'ordre, un lien par puce, liens/identifiants/
+dates/montants/articles présents dans les exports (anti-invention), éléments non RETENU
+exclus, pas de conclusion juridique inventée, pas de secret.
+Code de sortie 0 si conforme, 1 sinon.
 """
-import json
 import re
 import sys
 from pathlib import Path
@@ -17,16 +18,28 @@ SECTIONS = ["Urgent", "À lire", "Signaux faibles"]
 MAX_WORDS = 300
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 URL_RE = re.compile(r"https?://\S+")
-ID_RE = re.compile(r"CVE-\d{4}-\d{4,}", re.I)
-VERSION_RE = re.compile(r"\b\d+\.\d+(?:\.\d+)*(?:[-+][\w.]+)?\b")
+ID_RE = re.compile(r"\bVEILLE-[A-Z0-9]+(?:-[A-Z0-9]+)*\b")
+DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+AMOUNT_RE = re.compile(r"\d[\d\s.,]*\s?(?:%|€|euros?|millions?|milliards?)", re.I)
+ARTICLE_RE = re.compile(r"\bart(?:icle|\.)\s?\d+[\w-]*", re.I)
+LEGAL_WORDS = ("illégal", "illegal", "violation", "condamn", "sanctionné", "non conforme", "non-conforme")
 SECRET_RE = re.compile(r"(api[_-]?key|token|secret|password|BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9]{10,})", re.I)
+FM_RE = re.compile(r"\A---\s*\n(.*?)\n---", re.S)
 
 
-def load_exports(folder: Path) -> str:
-    texts = []
-    for f in sorted(folder.glob("*.json")):
-        texts.append(f.read_text(encoding="utf-8"))
-    return "\n".join(texts)
+def front_matter(text: str) -> dict:
+    m = FM_RE.match(text)
+    data = {}
+    if m:
+        for line in m.group(1).splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                data[k.strip()] = v.strip().strip('"').strip("'")
+    return data
+
+
+def norm(s: str) -> str:
+    return re.sub(r"\s+", "", s.lower())
 
 
 def main() -> int:
@@ -35,25 +48,33 @@ def main() -> int:
         return 2
     brief_path, veille_dir = Path(sys.argv[1]), Path(sys.argv[2])
     brief = brief_path.read_text(encoding="utf-8")
-    corpus = load_exports(veille_dir)
+    brief = re.sub(r"<!--.*?-->", "", brief, flags=re.S)
     errors, warnings = [], []
-    non_retenus = set()
-    for f in veille_dir.glob("*.json"):
-        try:
-            item = json.loads(f.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            warnings.append(f"JSON illisible : {f.name}")
-            continue
-        if str(item.get("decision", "")).strip().lower() != "retenu":
-            non_retenus.add(item.get("lien", ""))
 
-    # 1. Nombre de mots (URL exclues, syntaxe Markdown exclue)
-    brief = re.sub(r"<!--.*?-->", "", brief, flags=re.S)  # commentaires HTML ignorés
+    texts, retenus_urls, non_retenus_urls = [], set(), set()
+    files = sorted(veille_dir.glob("*.md"))
+    if not files:
+        errors.append(f"Aucun fichier .md dans {veille_dir}")
+    for f in files:
+        t = f.read_text(encoding="utf-8")
+        texts.append(t)
+        fm = front_matter(t)
+        if not fm:
+            warnings.append(f"Pas d'en-tête YAML : {f.name}")
+            continue
+        url = fm.get("url", "")
+        if fm.get("decision_humaine", "").strip().upper() == "RETENU":
+            retenus_urls.add(url)
+        else:
+            non_retenus_urls.add(url)
+    corpus = "\n".join(texts)
+    corpus_n = norm(corpus)
+
+    # 1. Nombre de mots (URL et syntaxe Markdown exclues)
     plain = LINK_RE.sub(lambda m: m.group(1), brief)
     plain = URL_RE.sub("", plain)
     plain = re.sub(r"[#*_`>\-]+", " ", plain)
-    words = re.findall(r"\S+", plain)
-    n = len(words)
+    n = len(re.findall(r"\S+", plain))
     print(f"Mots : {n} / {MAX_WORDS}")
     if n > MAX_WORDS:
         errors.append(f"{n} mots > {MAX_WORDS}")
@@ -63,41 +84,52 @@ def main() -> int:
     if heads != SECTIONS:
         errors.append(f"Sections attendues {SECTIONS}, trouvées {heads}")
 
-    # 3. Un lien par puce, lien présent dans les exports
+    # 3. Un lien par puce ; lien présent dans un export RETENU
     bullets = [l for l in brief.splitlines() if l.lstrip().startswith("- ")]
     for b in bullets:
-        if "rien à signaler" in b.lower() or "aucun élément" in b.lower():
+        low = b.lower()
+        if "rien à signaler" in low or "aucun élément" in low:
             continue
         links = LINK_RE.findall(b)
         if len(links) != 1:
             errors.append(f"Puce sans exactement un lien : {b.strip()[:70]}")
             continue
         url = links[0][1]
-        if url not in corpus:
-            errors.append(f"Lien absent des exports (inventé ?) : {url}")
-        elif url in non_retenus:
-            errors.append(f"Élément dont la décision n'est pas « retenu » : {url}")
+        if url in non_retenus_urls and url not in retenus_urls:
+            errors.append(f"Élément dont la décision n'est pas RETENU : {url}")
+        elif url not in retenus_urls:
+            errors.append(f"Lien absent des exports retenus (inventé ?) : {url}")
 
-    # 4. Identifiants et versions recopiés depuis les exports
     body = LINK_RE.sub(lambda m: m.group(1), URL_RE.sub("", brief))
-    for ident in sorted(set(ID_RE.findall(body))):
-        if ident.upper() not in corpus.upper():
-            errors.append(f"Identifiant absent des exports : {ident}")
-    for ver in sorted(set(VERSION_RE.findall(body))):
-        if ver not in corpus:
-            line = next((l for l in brief.splitlines() if ver in l), "")
-            if "à vérifier" not in line.lower():
-                errors.append(f"Version absente des exports et non marquée « à vérifier » : {ver}")
 
-    # 5. Gravité / score non présents dans les exports
-    for word in ("critique", "élevée", "elevee", "cvss", "score"):
-        if re.search(rf"\b{word}\b", brief, re.I) and not re.search(rf"\b{word}\b", corpus, re.I):
-            errors.append(f"Mot « {word} » absent des exports (gravité/score inventé ?)")
+    def doute(token: str) -> bool:
+        line = next((l for l in brief.splitlines() if token in l), "")
+        return "à vérifier" in line.lower()
+
+    # 4. Identifiants, dates, montants, articles recopiés depuis les exports
+    for ident in sorted(set(ID_RE.findall(body))):
+        if ident not in corpus:
+            errors.append(f"Identifiant absent des exports : {ident}")
+    for d in sorted(set(DATE_RE.findall(body))):
+        if d not in corpus:
+            errors.append(f"Date absente des exports : {d}")
+    for a in sorted(set(AMOUNT_RE.findall(body))) if False else sorted({m.group(0) for m in AMOUNT_RE.finditer(body)}):
+        if norm(a) not in corpus_n and not doute(a.strip()):
+            errors.append(f"Montant/pourcentage absent des exports : {a.strip()}")
+    for a in sorted({m.group(0) for m in ARTICLE_RE.finditer(body)}):
+        if norm(a) not in corpus_n:
+            errors.append(f"Article absent des exports : {a}")
+
+    # 5. Pas de conclusion juridique inventée
+    for w in LEGAL_WORDS:
+        if w in brief.lower() and w not in corpus.lower():
+            errors.append(f"Terme juridique absent des exports (conclusion inventée ?) : « {w} »")
 
     # 6. Secrets
     if SECRET_RE.search(brief):
         errors.append("Motif de secret détecté dans le brief")
 
+    print(f"Fichiers lus : {len(files)} ; retenus : {len(retenus_urls)} ; non retenus : {len(non_retenus_urls)}")
     print(f"Puces : {len(bullets)} ; « à vérifier » : {len(re.findall('à vérifier', brief, re.I))}")
     for w in warnings:
         print("AVERTISSEMENT :", w)
